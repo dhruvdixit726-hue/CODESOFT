@@ -1,0 +1,42 @@
+
+import pandas as pd
+from sklearn import datasets
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import classification_report, accuracy_score
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+iris = datasets.load_iris()
+X = iris.data
+y = iris.target
+feature_names = iris.feature_names
+target_names = iris.target_names
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+model = SVC(kernel='rbf', random_state=42, C=1, gamma='scale')
+
+cv_scores = cross_val_score(model, X_train_scaled, y_train, cv=5) 
+print(f"Cross-validation scores: {cv_scores}")
+print(f"Average Cross-validation Score: {cv_scores.mean()}")
+
+model.fit(X_train_scaled, y_train)
+
+y_pred = model.predict(X_test_scaled)
+
+accuracy = accuracy_score(y_test, y_pred)
+report = classification_report(y_test, y_pred, target_names=target_names)
+
+plt.figure(figsize=(8, 6))
+sns.heatmap(pd.crosstab(y_test, y_pred, rownames=['Actual'], colnames=['Predicted']), annot=True, fmt='d', cmap='Blues')
+plt.title("Confusion Matrix")
+plt.show()
+
+print(f"Model Accuracy: {accuracy * 100:.2f}%")
+print("Classification Report:\n", report)
